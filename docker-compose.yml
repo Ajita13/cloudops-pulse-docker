@@ -1,0 +1,42 @@
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-cloudops}
+      POSTGRES_USER: ${POSTGRES_USER:-cloudops_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL","pg_isready -U ${POSTGRES_USER:-cloudops_user} -d ${POSTGRES_DB:-cloudops}"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    networks: [app_net]
+  web:
+    build: .
+    image: cloudops-pulse:1.0
+    restart: unless-stopped
+    environment:
+      APP_NAME: ${APP_NAME:-CloudOps Pulse}
+      APP_ENV: ${APP_ENV:-local-docker}
+      DATABASE_URL: postgresql://${POSTGRES_USER:-cloudops_user}:${POSTGRES_PASSWORD_URLENCODED:?Set POSTGRES_PASSWORD_URLENCODED in .env}@db:5432/${POSTGRES_DB:-cloudops}
+    ports:
+      - "${APP_PORT:-8080}:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD","python","-c","import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/health',timeout=3)"]
+      interval: 20s
+      timeout: 5s
+      start_period: 45s
+      retries: 3
+    networks: [app_net]
+volumes:
+  postgres_data:
+    name: cloudops_pulse_postgres_data
+networks:
+  app_net:
+    driver: bridge

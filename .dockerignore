@@ -1,0 +1,1 @@
+.git\n.env\n.env.*\n!.env.example\n__pycache__/\n*.py[cod]\n.pytest_cache/\n.venv/\nvenv/\n.vscode/\n.idea/\n*.zip\nscreenshots/\n

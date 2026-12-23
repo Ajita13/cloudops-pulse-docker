@@ -1,0 +1,11 @@
+# Task 3 Submission Checklist
+- [ ] Public GitHub repository created.
+- [ ] Dockerfile, docker-compose.yml, .dockerignore, .env.example and README committed.
+- [ ] `.env` is not committed.
+- [ ] `docker compose up --build -d` works from a fresh clone.
+- [ ] `http://localhost:8080/health` returns exactly `ok`.
+- [ ] Dashboard opens and visit count increases.
+- [ ] `docker ps` shows web and db containers healthy/running.
+- [ ] `docker compose down` then `docker compose up -d` preserves visit count.
+- [ ] Actual screenshots added to `screenshots/` and linked in README.
+- [ ] README verification status updated with actual results.
